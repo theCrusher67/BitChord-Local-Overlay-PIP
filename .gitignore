@@ -1,5 +1,8 @@
 # Generated on each user's computer; never commit or share.
 native/key.txt
+native/port.txt
+native/helper-status.txt
+native/probe-status.txt
 extension/config.js
 
 # Compiled Windows binaries and release archives
@@ -11,3 +14,4 @@ dist/
 
 # Local publish attempt state
 .publish-target
+

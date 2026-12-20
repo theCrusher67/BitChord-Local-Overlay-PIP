@@ -6,16 +6,21 @@ if not exist "%BITCHORD_HELPER_EXE%" goto missing
 if not exist "%~dp0native\BitChordOverlayHost.exe" goto missing
 set "BITCHORD_ROOT=%~dp0"
 echo Preparing a private local connection key...
-powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $f=Join-Path $env:BITCHORD_ROOT 'native\key.txt'; $c=Join-Path $env:BITCHORD_ROOT 'extension\config.js'; if(Test-Path -LiteralPath $f){$k=([IO.File]::ReadAllText($f)).Trim(); if($k -notmatch '^[a-f0-9]{64}$'){throw 'Invalid existing key. Do not share it.'}}else{$r=[Security.Cryptography.RandomNumberGenerator]::Create();try{$b=New-Object byte[] 32;$r.GetBytes($b);$k=[BitConverter]::ToString($b).Replace('-','').ToLowerInvariant();[IO.File]::WriteAllText($f,$k,[Text.Encoding]::ASCII)}finally{$r.Dispose()}};[IO.File]::WriteAllText($c,('const KEY = '+[char]39+$k+[char]39+';'),[Text.Encoding]::ASCII)"
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $f=Join-Path $env:BITCHORD_ROOT 'native\key.txt'; if(Test-Path -LiteralPath $f){$k=([IO.File]::ReadAllText($f)).Trim(); if($k -notmatch '^[a-f0-9]{64}$'){throw 'Invalid existing key. Do not share it.'}}else{$r=[Security.Cryptography.RandomNumberGenerator]::Create();try{$b=New-Object byte[] 32;$r.GetBytes($b);$k=[BitConverter]::ToString($b).Replace('-','').ToLowerInvariant();[IO.File]::WriteAllText($f,$k,[Text.Encoding]::ASCII)}finally{$r.Dispose()}}"
 if errorlevel 1 goto keyfailed
 echo Starting local BitChord helper...
-start "" /b "%BITCHORD_HELPER_EXE%"
-timeout /t 2 /nobreak >nul
-start "" /wait /b "%BITCHORD_HELPER_EXE%" --probe
-if errorlevel 1 goto failed
+start "" /b "%BITCHORD_HELPER_EXE%" --install-start
+for /L %%I in (1,1,8) do (
+    powershell.exe -NoProfile -Command "Start-Sleep -Milliseconds 700"
+    start "" /wait /b "%BITCHORD_HELPER_EXE%" --probe
+    if not errorlevel 1 goto verified
+)
+goto failed
+:verified
 color 0A
 echo.
 echo Helper started and local connection verified.
+if exist "%~dp0native\probe-status.txt" type "%~dp0native\probe-status.txt"
 echo.
 echo Allow the helper to start automatically when you sign in to Windows?
 choice /C YN /N /M "[Y] Yes   [N] No: "
@@ -45,9 +50,12 @@ pause
 exit /b 1
 :failed
 color 0C
-echo Could not verify the helper at 127.0.0.1:46283.
+echo Could not verify the local helper.
+if exist "%~dp0native\helper-status.txt" type "%~dp0native\helper-status.txt"
+if exist "%~dp0native\probe-status.txt" type "%~dp0native\probe-status.txt"
 echo Close any old BitChord local helper using its tray menu, then try again.
 echo If it still fails, send a screenshot of this screen.
 pause
 exit /b 1
+
 
