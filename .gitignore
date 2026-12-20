@@ -1,0 +1,13 @@
+# Generated on each user's computer; never commit or share.
+native/key.txt
+extension/config.js
+
+# Compiled Windows binaries and release archives
+native/*.exe
+dist/
+*.zip
+*.pdb
+.vs/
+
+# Local publish attempt state
+.publish-target

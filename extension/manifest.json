@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "BitChord Frameless Mini Player",
+  "version": "3.1.0",
+  "description": "Unofficial compact frameless Windows overlay for BitChord Web.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmowBtP8cgvuwfGuiMZvpidWmKKCcWeJYeDDC1nDj3RWi+qJKamZA4UkRNo+9U/eAwyzGPRzMNXLZ33oEgBvwf1UCVTNa+8JWir8ut9ostat8BwHqpMQ1EdCS4xxBVqMIdCkvfD5rwDjJ7QlkZLrvz4KzXpfl3tFOVwftaTDESHpk9bIe73DRlxhdzQfjbyW43wnBxs7CMfGebUIVZy9g92q/hkOpjHbaA8YhiRrNnpbSdB9AYltTV9KW0iIjkpw+akk7fi1FL1d1BphrVqE3fmj4cO+oHGbG8y4xYihF4a4vqGTp26lgoY4drlGHVk7LJJRMRpv6RaOQQhkzrOroKwIDAQAB",
+  "permissions": [],
+  "host_permissions": [
+    "https://*.googleusercontent.com/*",
+    "https://*.ytimg.com/*",
+    "https://*.ggpht.com/*",
+    "https://*.mzstatic.com/*",
+    "https://*.scdn.co/*",
+    "https://*.spotifycdn.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://bitchord-8bw.pages.dev/*"
+      ],
+      "js": [
+        "page.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://bitchord-8bw.pages.dev/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

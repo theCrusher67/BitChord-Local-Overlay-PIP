@@ -1,0 +1,39 @@
+name: Build Windows package
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and package
+        shell: cmd
+        run: Package.cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BitChord-Local-Overlay-Windows
+          path: dist/BitChord-Local-Overlay-Windows.zip
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: BitChord-Local-Overlay-Windows
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" BitChord-Local-Overlay-Windows.zip --generate-notes
+          fi
+
