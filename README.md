@@ -4,6 +4,10 @@ An unofficial, compact, title-bar-free mini player for **BitChord Web** on Windo
 
 This is an independent community project, not an official BitChord release. It does not include or redistribute BitChord's application, music, or album artwork.
 
+## v3.2.6 - Live spectrum by default
+
+New installations use the real-time Windows audio spectrum by default. Previously saved spectrum preferences are respected; if you previously disabled it, enable it in the right-click menu. The visualizer processes the default playback device locally and falls back to progress bars if capture is unavailable.
+
 ## v3.2.5 - Larger, sharper lyrics
 
 Expanded mode uses bold 18-pixel lyrics rendered directly at the monitor's native DPI, adapting to 16 or 14 pixels for longer lines. The lyrics area is slightly taller to allow wrapping without covering the playback controls or progress strip.
@@ -31,7 +35,7 @@ Previews use fictional sample metadata and illustrative artwork.
 - Optional click-through mode and automatic hiding when playback is paused
 - Global visibility and mouse-input shortcuts; tray recovery if shortcuts conflict
 - Play/pause, previous/next, and seek by clicking the bottom progress strip
-- Optional live audio spectrum using the default Windows audio output, or progress bars
+- Live audio spectrum enabled by default for new installs, with optional progress bars
 - Synchronized lyrics from BitChord's own lyrics panel, with local timing for minimized playback when timestamps are available
 - A **Mini player** button on the BitChord site and an Alt+Shift+P shortcut
 - Runs locally without native-messaging registry entries or administrator privileges
@@ -68,7 +72,7 @@ Settings are stored per Windows user at `%LOCALAPPDATA%\BitChordLocalOverlay\set
 
 ### Live spectrum
 
-The normal bars show progress. To make them respond to actual audio, right-click and enable **Live audio spectrum (system output)**. This optionally analyzes the default Windows playback device using WASAPI loopback. It can respond to other applications or games too; it does not isolate only BitChord. Audio is processed in small in-memory buffers and is never written to disk or sent anywhere. The analyzer stops while paused, hidden, minimal mode, or closed. If the playback device cannot be captured, the overlay falls back to progress bars; the menu indicates the unavailable state.
+For new installations, the bars respond to actual audio by default (existing saved preferences are preserved). Right-click and disable **Live audio spectrum (system output)** at any time to switch to progress bars. This analyzes the default Windows playback device using WASAPI loopback. It can respond to other applications or games too; it does not isolate only BitChord. Audio is processed in small in-memory buffers and is never written to disk or sent anywhere. The analyzer stops while paused, hidden, minimal mode, or closed. If the playback device cannot be captured, the overlay falls back to progress bars; the menu indicates the unavailable state.
 
 ### Synchronized lyrics
 
@@ -86,7 +90,7 @@ To create a distributable archive, run `Package.cmd` from the repository root. T
 
 ## Privacy and security
 
-The extension communicates with the local helper only at `127.0.0.1` on an automatically selected port. It does not proxy or download music. Song metadata, playback progress, current-song lyrics and timestamps if exposed, and permitted artwork are exchanged locally to display the mini player. Lyrics are held only in memory, never saved by the overlay. The browser can fetch artwork from a limited set of HTTPS image CDN domains. The optional live audio analyzer does not send or record raw audio.
+The extension communicates with the local helper only at `127.0.0.1` on an automatically selected port. It does not proxy or download music. Song metadata, playback progress, current-song lyrics and timestamps if exposed, and permitted artwork are exchanged locally to display the mini player. Lyrics are held only in memory, never saved by the overlay. The browser can fetch artwork from a limited set of HTTPS image CDN domains. The live audio analyzer is enabled by default for new installs, analyzes the default Windows playback output (which may include other apps), and does not send or record raw audio. It can be disabled in the overlay menu.
 
 The installation generates a unique random 256-bit key for each installation. Do not post `native/key.txt` or `extension/config.js`: both are generated locally, ignored by Git, and excluded from the release. The helper rejects requests without the key and restricts browser origins. It listens only on loopback, not the LAN.
 

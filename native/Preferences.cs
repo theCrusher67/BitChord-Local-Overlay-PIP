@@ -15,7 +15,7 @@ internal sealed class Preferences {
     public bool HasPosition {get;set;}
     public int X {get;set;}
     public int Y {get;set;}
-    public Preferences(){Mode="Compact";Theme="Album";Scale=1;Opacity=1;ShowLyrics=true;}
+    public Preferences(){Mode="Compact";Theme="Album";Scale=1;Opacity=1;LiveSpectrum=true;ShowLyrics=true;}
     static string PathName {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BitChordLocalOverlay","settings.json");}}
     public static Preferences Load(){return LoadFrom(PathName);}
     internal static Preferences LoadFrom(string path){

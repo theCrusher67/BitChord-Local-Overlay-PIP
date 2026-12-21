@@ -63,16 +63,16 @@ internal static class Program {
                     overlay.SetState(new MediaMessage{title="New fixture",artist="Artist",elapsed=.4,duration=2,playing=false,lyric="New line"});
                     if(overlay.LyricNow()!="New line")throw new Exception();
                 }
-                var prefs=new Preferences{Mode="invalid",Scale=0,Opacity=2};prefs.Validate();if(prefs.Mode!="Compact"||prefs.Scale!=1||prefs.Opacity!=1)throw new Exception();
+                var prefs=new Preferences{Mode="invalid",Scale=0,Opacity=2};prefs.Validate();if(prefs.Mode!="Compact"||prefs.Scale!=1||prefs.Opacity!=1||!prefs.LiveSpectrum)throw new Exception();
                 string file=Path.Combine(Path.GetTempPath(),"bit-chord-pref-test-"+Guid.NewGuid().ToString("N")+".json");
                 try{
-                    prefs.Mode="Expanded";prefs.Scale=1.35;prefs.Opacity=.75;prefs.HasPosition=true;prefs.X=120;prefs.Y=40;prefs.Theme="Ice";prefs.ClickThrough=true;prefs.SaveTo(file);
+                    prefs.Mode="Expanded";prefs.Scale=1.35;prefs.Opacity=.75;prefs.HasPosition=true;prefs.X=120;prefs.Y=40;prefs.Theme="Ice";prefs.ClickThrough=true;prefs.LiveSpectrum=false;prefs.SaveTo(file);
                     var loaded=Preferences.LoadFrom(file);
-                    if(loaded.Mode!="Expanded"||loaded.Scale!=1.35||loaded.Opacity!=.75||!loaded.HasPosition||loaded.X!=120||loaded.Y!=40||!loaded.ClickThrough||loaded.Theme!="Ice")throw new Exception();
+                    if(loaded.Mode!="Expanded"||loaded.Scale!=1.35||loaded.Opacity!=.75||!loaded.HasPosition||loaded.X!=120||loaded.Y!=40||!loaded.ClickThrough||loaded.Theme!="Ice"||loaded.LiveSpectrum)throw new Exception();
                     // Old preferences with a removed lyrics-file property migrate without affecting other settings.
                     File.WriteAllText(file,"{\"Mode\":\"Expanded\",\"Lyrics\":{\"old\":\"unused\"}}");
-                    var migrated=Preferences.LoadFrom(file);if(migrated.Mode!="Expanded")throw new Exception();
-                    migrated.SaveTo(file);if(File.ReadAllText(file).Contains("\"Lyrics\""))throw new Exception();
+                    var migrated=Preferences.LoadFrom(file);if(migrated.Mode!="Expanded"||!migrated.LiveSpectrum)throw new Exception();
+                    migrated.SaveTo(file);if(File.ReadAllText(file).Contains("\"Lyrics\"")||!Preferences.LoadFrom(file).LiveSpectrum)throw new Exception();
                 }finally{if(File.Exists(file))File.Delete(file);}
                 if(!AudioSpectrum.SelfTest())throw new Exception();
             }catch{Environment.ExitCode=1;}

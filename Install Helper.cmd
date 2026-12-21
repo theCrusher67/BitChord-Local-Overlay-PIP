@@ -5,6 +5,10 @@ set "BITCHORD_HELPER_EXE=%~dp0native\BitChordLocalHelper.exe"
 if not exist "%BITCHORD_HELPER_EXE%" goto missing
 if not exist "%~dp0native\BitChordOverlayHost.exe" goto missing
 set "BITCHORD_ROOT=%~dp0"
+echo Live spectrum is enabled by default for new installs.
+echo It analyzes the Windows playback output, including other apps, only while the overlay is active.
+echo Audio stays in memory and is not recorded or sent anywhere. Disable it in the overlay right-click menu.
+echo.
 echo Preparing a private local connection key...
 powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $f=Join-Path $env:BITCHORD_ROOT 'native\key.txt'; if(Test-Path -LiteralPath $f){$k=([IO.File]::ReadAllText($f)).Trim(); if($k -notmatch '^[a-f0-9]{64}$'){throw 'Invalid existing key. Do not share it.'}}else{$r=[Security.Cryptography.RandomNumberGenerator]::Create();try{$b=New-Object byte[] 32;$r.GetBytes($b);$k=[BitConverter]::ToString($b).Replace('-','').ToLowerInvariant();[IO.File]::WriteAllText($f,$k,[Text.Encoding]::ASCII)}finally{$r.Dispose()}}"
 if errorlevel 1 goto keyfailed
